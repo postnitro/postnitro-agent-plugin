@@ -5,13 +5,13 @@
     "email": "muneeb@postnitro.ai"
   },
   "metadata": {
-    "description": "Create on-brand social carousels and schedule them across LinkedIn, Instagram, TikTok, and Threads.",
+    "description": "Create on-brand social carousels, image posts and animated videos, schedule them across LinkedIn, Instagram, TikTok, Threads, Facebook Pages, and Pinterest, and see how they perform.",
     "version": "1.0.0"
   },
   "plugins": [
     {
       "name": "postnitro",
-      "description": "Create on-brand social media carousels, image posts, and short videos, and schedule them to LinkedIn, Instagram, TikTok, and Threads — generate from a topic, article, or X thread, or import your own slides. Scriptable from the CLI.",
+      "description": "Create on-brand social media carousels, image posts and animated videos (motion styles, music, an AI voiceover) and schedule them to LinkedIn, Instagram, TikTok, Threads, Facebook Pages, and Pinterest — generate from a topic, article, or X thread, or import your own slides, then read and edit them in place, and see how published posts perform on LinkedIn and Pinterest. Scriptable from the CLI.",
       "source": "./",
       "strict": false
     }
