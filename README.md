@@ -1,10 +1,12 @@
 # PostNitro Agent Plugin
 
-Create on-brand social media **carousels, image posts, and short videos** — and schedule them to
-LinkedIn, Instagram, TikTok, and Threads — from any AI agent.
+Create on-brand social media **carousels, image posts, and animated videos**, schedule them to
+LinkedIn, Instagram, TikTok, Threads, Facebook Pages, and Pinterest, and see how published posts
+perform on LinkedIn and Pinterest — from any AI agent.
 
-Generate from a topic, article, or X thread, or import your own slides. Every operation is
-JSON in / JSON out, so an agent can run the whole create-to-schedule workflow unattended.
+Generate from a topic, article, or X thread, or import your own slides, then read and edit them in
+place. Every operation is JSON in / JSON out, so an agent can run the whole create-to-schedule
+workflow unattended.
 
 This repository is a portable plugin conforming to the
 [Agent Plugins specification v1.0.0](https://agent-plugins.org).
@@ -14,10 +16,11 @@ This repository is a portable plugin conforming to the
 | Path | Purpose |
 |------|---------|
 | `plugin.json` | Agent Plugins 1.0.0 manifest (required) |
-| `mcp.json` | PostNitro MCP server — 35 tools over Streamable HTTP |
+| `mcp.json` | PostNitro MCP server — 40 tools over Streamable HTTP |
 | `skills/postnitro/` | The `postnitro` Agent Skill: CLI-driven create + schedule workflow |
 | `.claude-plugin/`, `.mcp.json` | Claude Code client integration |
 | `.codex-plugin/`, `.agents/plugins/` | Codex / ChatGPT client integration |
+| `.cursor-plugin/` | Cursor client integration |
 | `skills/postnitro/agents/openai.yaml` | ChatGPT app presentation (icons, brand color) + connector dependency |
 
 ```text
@@ -29,12 +32,12 @@ postnitro-agent-plugin/
 │       ├── SKILL.md
 │       ├── references/
 │       │   └── cli-reference.md
-│       └── examples/
-│           ├── EXAMPLES.md
-│           ├── import-default.json
-│           ├── import-infographics.json
-│           ├── import-video.json
-│           ├── schedule-post.json
+│       ├── examples/
+│       │   ├── EXAMPLES.md
+│       │   ├── import-default.json
+│       │   ├── import-infographics.json
+│       │   ├── import-video.json
+│       │   └── schedule-post.json
 │       ├── agents/
 │       │   └── openai.yaml
 │       └── assets/
@@ -47,21 +50,23 @@ postnitro-agent-plugin/
 ├── .codex-plugin/
 │   ├── plugin.json
 │   └── mcp.json
+├── .cursor-plugin/
+│   └── plugin.json
 └── .agents/
     └── plugins/
         └── marketplace.json
 ```
 
 Only `plugin.json`, `mcp.json`, and `skills/` are the portable spec. The `.claude-plugin/`,
-`.codex-plugin/`, `.agents/`, and `.mcp.json` paths are client integrations that let the plugin
-install today in clients that have not yet adopted the Agent Plugins layout — they point back at
-the same `skills/` directory, so there is only ever one copy of the skill.
+`.codex-plugin/`, `.cursor-plugin/`, `.agents/`, and `.mcp.json` paths are client integrations
+that let the plugin install today in clients that have not yet adopted the Agent Plugins layout —
+they point back at the same `skills/` directory, so there is only ever one copy of the skill.
 
 The plugin gives an agent two complementary paths to PostNitro:
 
 - **The skill** drives the [`@postnitro/cli`](https://www.npmjs.com/package/@postnitro/cli) —
   best for scripted, chainable workflows and for agents with shell access.
-- **The MCP server** exposes 35 native tools — best for agents that prefer structured tool calls
+- **The MCP server** exposes 40 native tools — best for agents that prefer structured tool calls
   over shell commands.
 
 Either one is sufficient on its own. Clients that support both will load both.
@@ -193,6 +198,7 @@ Ask your agent in plain language:
 - "Turn this blog post into a 7-slide LinkedIn carousel and schedule it for Tuesday 9am."
 - "Make an image post about our pricing change using the Aurora brand kit."
 - "Create a short video from this X thread and save it as a draft."
+- "How did last week's LinkedIn posts do?"
 
 See [`skills/postnitro/SKILL.md`](skills/postnitro/SKILL.md) for the full workflow,
 [`references/cli-reference.md`](skills/postnitro/references/cli-reference.md) for every command and
@@ -201,6 +207,21 @@ flag, and [`examples/EXAMPLES.md`](skills/postnitro/examples/EXAMPLES.md) for en
 **One rule worth knowing up front:** create commands return an `embedPostId` (the async job).
 Scheduling needs the `designId`, which comes from `--wait` output or `postnitro carousel output`.
 Never pass an `embedPostId` to `schedule`.
+
+### Post analytics
+
+To see how published posts perform, read them back with analytics: `--with-analytics` on
+`postnitro schedule list` and `postnitro schedule get` (`@postnitro/cli` 1.7.0 or later), or
+`withAnalytics: true` on the `postnitro_list_scheduled_posts` and `postnitro_get_scheduled_post`
+tools.
+
+- Each of a post's accounts gets `analytics`: its `trackingStatus` and `latest`, the post's
+  lifetime totals from the newest daily snapshot (`date`, `collectedAt`, `metrics`). Latest
+  numbers only, not a trend.
+- LinkedIn and Pinterest only. A `null` metric means the platform doesn't report it, not zero.
+  `analytics` is `null` for a post that isn't published yet.
+- Analytics come with the Creator+ and Team+ plans. On a plan without them, the read fails with
+  403 `plan_not_supported`. Without the flag it works as before.
 
 ## Validating the manifests
 
